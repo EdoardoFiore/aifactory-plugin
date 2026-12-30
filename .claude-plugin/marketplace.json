@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "aifactory",
+  "description": "aiFactory workflows for Claude Code",
+  "owner": {"name": "EdoardoFiore", "url": "https://github.com/EdoardoFiore"},
+  "plugins": [
+    {
+      "name": "aifactory",
+      "description": "Feature, issue, quick and new-product workflows with planner/builder/reviewer/verifier agents, CI-derived checks, a requirements ledger with proof, and a secret guard.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "aifactory: secret and force-push guards, ledger check at the end of a building turn, task context at session start",
+  "hooks": {
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session.py\"", "timeout": 10}]}
+    ],
+    "PreToolUse": [
+      {"matcher": "Bash|Read|Edit|MultiEdit|NotebookEdit|Grep",
+       "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\"", "timeout": 10}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.py\"", "timeout": 60}]}
+    ]
+  }
+}
