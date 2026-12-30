@@ -5,6 +5,9 @@ description: Independent review of finished or nearly finished work by reviewer 
 
 # Review with fresh eyes
 
+This skill adds method, it does not replace anything: every Claude Code ability (tools, agents, background
+work, browser, containers, the user's own instructions) still applies, and the user's wishes win over any step.
+
 `af` is the aifactory CLI given at session start.
 
 1. All work committed on the task branch, `af checks run --quiet` green.

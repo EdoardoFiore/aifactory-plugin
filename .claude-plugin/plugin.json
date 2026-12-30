@@ -1,6 +1,6 @@
 {
   "name": "aifactory",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "aiFactory's method inside Claude Code: feature, issue, quick change and new product with planner, builder, reviewer and verifier agents; the project's checks from its CI; requirements proved by commands that actually ran; a guard that keeps secret files away from the model.",
   "author": {"name": "EdoardoFiore", "url": "https://github.com/EdoardoFiore"},
   "homepage": "https://github.com/EdoardoFiore/aifactory-plugin",

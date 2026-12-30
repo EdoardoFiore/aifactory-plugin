@@ -1,9 +1,12 @@
 ---
 name: quick
-description: A small, well-defined change (a copy fix, a config value, a one-file bug fix) done directly with the project's checks and one proved requirement, without planning ceremony. Use when the request fits in one file or a few lines and needs no decisions.
+description: A small, well-defined change (a copy fix, a config value, a one-file bug fix) done directly with the project's checks and one proved requirement, without planning ceremony. Use when the user wants a small change made with proof; for an ordinary small edit, just make it.
 ---
 
 # Quick change
+
+This skill adds method, it does not replace anything: every Claude Code ability (tools, agents, background
+work, browser, containers, the user's own instructions) still applies, and the user's wishes win over any step.
 
 `af` is the aifactory CLI given at session start.
 

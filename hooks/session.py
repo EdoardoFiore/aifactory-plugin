@@ -27,7 +27,8 @@ def main() -> None:
         except OSError:
             pass
     lines = [f"aifactory: CLI `python3 {AF}` (also `$AF`): tasks, recorded commands, checks, requirements ledger, "
-             "review. Workflows: aifactory:feature, :issue, :quick, :new-product, :review."]
+             "review, test environments. Workflows: aifactory:feature, :issue, :quick, :new-product, :review, "
+             ":environment."]
     try:
         import af
         if af.git("rev-parse", "--absolute-git-dir", cwd=cwd):
@@ -37,6 +38,10 @@ def main() -> None:
                 lines.append("Open task here: " + af.task_summary(task).replace("\n", " · ") +
                              f". Continue with aifactory:{'issue' if task.get('kind') == 'issue' else 'feature'}"
                              " from the step its status implies; LEDGER.md is in `af.py where`.")
+            envs = af.load("envs.json", {}, cwd=cwd) or {}
+            if envs:
+                lines.append("Test environments still recorded here: " + ", ".join(sorted(envs)) +
+                             " (`af.py env list`; remove with `af.py env down <name>` when no longer needed).")
     except Exception:  # noqa: BLE001 - context only
         pass
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}))

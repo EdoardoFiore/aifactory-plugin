@@ -1,9 +1,12 @@
 ---
 name: issue
-description: Fix a bug by reproducing it first with a test that fails, fixing the cause, and proving the same test passes with the project's checks green. Use for any bug report, failing test, error message or regression on an existing project.
+description: Fix a bug by reproducing it first with a test that fails, fixing the cause, and proving the same test passes with the project's checks green. Use when the user wants a bug, failing test, error or regression fixed; not for explaining an error or exploring.
 ---
 
 # Fix an issue
+
+This skill adds method, it does not replace anything: every Claude Code ability (tools, agents, background
+work, browser, containers, the user's own instructions) still applies, and the user's wishes win over any step.
 
 `af` is the aifactory CLI given at session start.
 

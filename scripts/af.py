@@ -502,6 +502,86 @@ def cmd_review(a: argparse.Namespace) -> int:
     return 0
 
 
+# -- test environments -------------------------------------------------------------------------------------
+def env_id(root: Path) -> str:
+    """A stable id for this worktree's environments: label value and name prefix of what they create."""
+    return f"{slug(root.name)[:24]}-{hashlib.sha1(str(root.resolve()).encode()).hexdigest()[:6]}"
+
+
+def engine() -> str:
+    for exe in ("docker", "podman"):
+        if subprocess.run(["sh", "-c", f"command -v {exe}"], capture_output=True).returncode == 0:
+            return exe
+    return ""
+
+
+def labelled(exe: str, kind: str, eid: str) -> list[str]:
+    args = {"container": ["ps", "-aq"], "network": ["network", "ls", "-q"], "volume": ["volume", "ls", "-q"]}[kind]
+    p = subprocess.run([exe, *args, "--filter", f"label=aifactory.env={eid}"], capture_output=True, text=True)
+    return [x for x in p.stdout.split() if x] if p.returncode == 0 else []
+
+
+def cmd_env(a: argparse.Namespace) -> int:
+    root = repo_root()
+    eid = env_id(root)
+    envs: dict[str, Any] = load("envs.json", {}) or {}
+    if a.action == "id":
+        print(eid)
+        return 0
+    if a.action == "label":
+        print(f"--label aifactory.env={eid}")
+        return 0
+    if a.action == "add":
+        if not a.name or not a.down:
+            raise SystemExit("usage: af.py env add <name> --down '<command that removes it>' [--note …] [--url …]")
+        envs[a.name] = {"name": a.name, "down": a.down, "note": a.note, "urls": a.url or [], "at": time.time(),
+                        "id": eid}
+        save("envs.json", envs)
+        print(f"environment «{a.name}» recorded; remove it with `af.py env down {a.name}`")
+        return 0
+    if a.action == "list":
+        exe = engine()
+        stray = labelled(exe, "container", eid) if exe else []
+        if not envs and not stray:
+            print("no test environment recorded here")
+            return 0
+        for e in envs.values():
+            age = int((time.time() - e["at"]) / 60)
+            print(f"- {e['name']} (up {age} min){': ' + e['note'] if e.get('note') else ''}"
+                  + (f" — {', '.join(e['urls'])}" if e.get("urls") else "") + f"\n  down: {e['down']}")
+        if stray:
+            print(f"containers labelled aifactory.env={eid}: {len(stray)} ({exe} ps --filter label=aifactory.env={eid})")
+        return 0
+    # down
+    names = list(envs) if a.all else [a.name] if a.name else []
+    if not names and not a.all:
+        raise SystemExit("usage: af.py env down <name> | --all")
+    failed = 0
+    for n in names:
+        e = envs.get(n)
+        if not e:
+            print(f"no environment named {n}")
+            failed += 1
+            continue
+        print(f"== down {n}: {e['down']}")
+        r = execute(e["down"], root, a.timeout, echo=True)
+        if r["code"] == 0:
+            envs.pop(n)
+        else:
+            failed += 1
+            print(f"down of {n} FAILED (exit {r['code']}): it stays recorded")
+    save("envs.json", envs)
+    if a.all:
+        exe = engine()
+        for kind in ("container", "network", "volume") if exe else ():
+            ids = labelled(exe, kind, eid)
+            if ids:
+                rm = {"container": ["rm", "-f"], "network": ["network", "rm"], "volume": ["volume", "rm", "-f"]}[kind]
+                p = subprocess.run([exe, *rm, *ids], capture_output=True, text=True)
+                print(f"removed {len(ids)} labelled {kind}(s)" if p.returncode == 0 else f"{kind}s: {p.stderr.strip()}")
+    return 1 if failed else 0
+
+
 # -- misc ------------------------------------------------------------------------------------------------
 def cmd_where(_: argparse.Namespace) -> int:
     print(state_dir())
@@ -567,6 +647,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--summary", default="")
     p.add_argument("--reviewers", nargs="*")
     p.set_defaults(fn=cmd_review)
+
+    p = sub.add_parser("env", help="disposable test environments: record, list, remove")
+    p.add_argument("action", choices=("id", "label", "add", "list", "down"))
+    p.add_argument("name", nargs="?", default="")
+    p.add_argument("--down", default="", help="add: the command that removes it")
+    p.add_argument("--note", default="", help="add: what it is (no secrets)")
+    p.add_argument("--url", action="append", help="add: where it listens")
+    p.add_argument("--all", action="store_true", help="down: every recorded environment and labelled leftovers")
+    p.add_argument("--timeout", type=int, default=600)
+    p.set_defaults(fn=cmd_env)
 
     p = sub.add_parser("detect", help="stack, check and install commands suggested by CI and manifests")
     p.add_argument("--json", action="store_true")

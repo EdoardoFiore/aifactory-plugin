@@ -5,6 +5,9 @@ description: Run the app, look at it in a real browser (screenshots on desktop a
 
 # Demo and visual check
 
+This skill adds method, it does not replace anything: every Claude Code ability (tools, agents, background
+work, browser, containers, the user's own instructions) still applies, and the user's wishes win over any step.
+
 `af` is the aifactory CLI given at session start.
 
 1. Build first when the dev server would hide errors (`npm run build` catches type and route errors), through

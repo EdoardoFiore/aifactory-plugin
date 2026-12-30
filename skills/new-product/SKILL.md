@@ -1,9 +1,12 @@
 ---
 name: new-product
-description: "Turn an idea into a working product the user can try: domain research by researcher agents, an interview in rounds, spec and glossary, a plan, slices built by builder agents, checks, requirements with proof, review and a running demo. Use when the user describes something that does not exist yet (\"vorrei un gestionale per…\", \"fammi un'app che…\")."
+description: "Turn an idea into a working product the user can try: domain research by researcher agents, an interview in rounds, spec and glossary, a plan, slices built by builder agents, checks, requirements with proof, review and a running demo. Use when the user wants something that does not exist yet built as a product (\"vorrei un gestionale per…\", \"fammi un'app che…\")."
 ---
 
 # New product from an idea
+
+This skill adds method, it does not replace anything: every Claude Code ability (tools, agents, background
+work, browser, containers, the user's own instructions) still applies, and the user's wishes win over any step.
 
 The result is a product a non-technical user can open and use: real pages, real data flows, realistic demo
 data, no placeholders. You orchestrate and decide with the user; agents study, build and judge. `af` is the

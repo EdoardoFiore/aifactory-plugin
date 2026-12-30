@@ -149,6 +149,41 @@ def test_guard(repo: Path) -> None:
     assert deny("Bash", {"command": "cat > out.txt <<'EOF'\nx\nEOF\ncat .env"})
 
 
+def test_guard_allows_test_material(repo: Path) -> None:
+    def deny(tool: str, inp: dict) -> bool:
+        res = hook("guard.py", {"tool_name": tool, "tool_input": inp, "cwd": str(repo)})
+        return res.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
+
+    assert not deny("Read", {"file_path": str(repo / ".env.test")})
+    assert not deny("Read", {"file_path": str(repo / ".env.ci")})
+    assert deny("Read", {"file_path": str(repo / ".env.local")})
+    assert not deny("Read", {"file_path": str(repo / ".af-env" / "ldap" / "ca.pem")})
+    assert not deny("Bash", {"command": "cat .af-env/ldap/admin.env"})
+    assert not deny("Bash", {"command": "openssl x509 -in .af-env/ldap/server.pem -noout -subject"})
+    assert deny("Bash", {"command": "cat .af-env/ldap/x.pem config/prod.pem"})
+    assert deny("Read", {"file_path": str(repo / "config" / "ldap.pem")})
+    (repo / ".claude" / "aifactory.json").write_text(json.dumps({"test_env_files": ["config/ldap*.pem"]}))
+    assert not deny("Read", {"file_path": str(repo / "config" / "ldap.pem")})
+    assert not deny("Bash", {"command": "openssl x509 -in config/ldap.pem -noout"})
+    assert deny("Read", {"file_path": str(repo / "config" / "prod.pem")})
+
+
+def test_env_without_docker(repo: Path) -> None:
+    af(repo, "env", "add", "fake-smtp", "--down", "rm -rf .af-env/fake-smtp", "--note", "SMTP stand-in",
+       "--url", "smtp://127.0.0.1:1025")
+    (repo / ".af-env" / "fake-smtp").mkdir(parents=True)
+    listed = af(repo, "env", "list").stdout
+    assert "fake-smtp" in listed and "smtp://127.0.0.1:1025" in listed
+    ctx = hook("session.py", {"cwd": str(repo)})["hookSpecificOutput"]["additionalContext"]
+    assert "Test environments still recorded here: fake-smtp" in ctx
+    af(repo, "env", "add", "broken", "--down", "exit 3")
+    assert af(repo, "env", "down", "--all", ok=None).returncode == 1  # a failed removal stays recorded
+    assert not (repo / ".af-env" / "fake-smtp").exists()
+    listed = af(repo, "env", "list").stdout
+    assert "broken" in listed and "fake-smtp" not in listed
+    assert af(repo, "env", "label").stdout.startswith("--label aifactory.env=proj-")
+
+
 def test_session_context(repo: Path) -> None:
     ctx = hook("session.py", {"cwd": str(repo)})["hookSpecificOutput"]["additionalContext"]
     assert str(AF) in ctx and "Open task" not in ctx

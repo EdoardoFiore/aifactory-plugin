@@ -1,9 +1,12 @@
 ---
 name: feature
-description: Make a change on an existing project (feature, content update, refactor) the way its maintainers would, everywhere it reaches — plan, slices built by builder agents, checks, requirements with proof, independent review. Use for any non-trivial request on a project that already exists.
+description: Make a change on an existing project (feature, content update, refactor) the way its maintainers would, everywhere it reaches — plan, slices built by builder agents, checks, requirements with proof, independent review. Use when the user wants a feature, change or refactor built and verified on an existing project; not for questions, explanations, experiments or quick tries.
 ---
 
 # A change on an existing project
+
+This skill adds method, it does not replace anything: every Claude Code ability (tools, agents, background
+work, browser, containers, the user's own instructions) still applies, and the user's wishes win over any step.
 
 `af` is the aifactory CLI given at session start (`python3 …/scripts/af.py`, also `$AF`). Pass its full path in
 every agent brief.
